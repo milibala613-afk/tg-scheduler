@@ -1,0 +1,25 @@
+name: Telegram scheduler
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tg-scheduler
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send due posts
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+        run: python3 sender.py
+      - name: Save sent log
+        run: |
+          git config user.name "scheduler"
+          git config user.email "scheduler@users.noreply.github.com"
+          git add sent.json
+          git diff --cached --quiet || (git commit -m "sent log" && git push)
+          
